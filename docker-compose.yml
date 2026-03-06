@@ -1,0 +1,26 @@
+services:
+  circuitwatchpro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: circuitwatchpro
+    restart: unless-stopped
+    ports:
+      - "1225:1225"
+    volumes:
+      - circuitwatchpro-data:/app/data
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=1225
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:1225/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  circuitwatchpro-data:
